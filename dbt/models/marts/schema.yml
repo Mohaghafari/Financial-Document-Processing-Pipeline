@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: fact_invoice_details
+    description: "Detailed invoice-level fact table for construction spending"
+    columns:
+      - name: document_key
+        description: "Unique identifier for each document"
+        tests:
+          - unique
+          - not_null
+          
+      - name: amount_cad
+        description: "Invoice amount in CAD"
+        tests:
+          - not_null:
+              where: "document_type IN ('INVOICE', 'RECEIPT')"
+          
+      - name: category
+        description: "Expense category"
+        tests:
+          - accepted_values:
+              values: ['LABOUR', 'TRUCKING', 'MATERIAL', 'FLOAT', 'FUEL', 'FLEET', 'OTHER']
+              
+    tests:
+      - dbt_utils.expression_is_true:
+          expression: "amount_cad >= 0"
+          where: "amount_cad IS NOT NULL"
+
+  - name: dim_vendors
+    description: "Vendor dimension with spend analytics"
+    columns:
+      - name: vendor_key
+        description: "Surrogate key for vendor"
+        tests:
+          - unique
+          - not_null
+          
+      - name: vendor_name
+        description: "Vendor name"
+        tests:
+          - unique
+          - not_null
+          
+  - name: fct_daily_spend_summary
+    description: "Daily aggregated spending by category and vendor"
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - summary_date
+            - category
+            - vendor_key

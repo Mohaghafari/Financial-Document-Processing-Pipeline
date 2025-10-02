@@ -1,0 +1,33 @@
+name: 'financial_document_processing'
+version: '1.0.0'
+config-version: 2
+profile: 'financial_docs'
+
+# Paths
+model-paths: ["models"]
+test-paths: ["tests"]
+seed-paths: ["data"]
+macro-paths: ["macros"]
+
+target-path: "target"
+
+# Model configurations
+models:
+  financial_document_processing:
+    # Staging models
+    staging:
+      +materialized: view
+      +schema: staging
+      
+    # Marts - dimensional models
+    marts:
+      +materialized: table
+      +schema: analytics
+      +partition_by:
+        field: email_date
+        data_type: timestamp
+      
+# Variables
+vars:
+  start_date: '2024-01-01'
+  min_confidence_score: 0.7

@@ -1,0 +1,21 @@
+# Development dependencies
+pytest==7.4.3
+pytest-cov==4.1.0
+black==23.11.0
+flake8==6.1.0
+mypy==1.7.1
+
+# dbt
+dbt-bigquery==1.6.0
+
+# Airflow local development
+apache-airflow==2.7.3
+apache-airflow-providers-google==10.10.1
+
+# Jupyter for analysis
+jupyter==1.0.0
+ipython==8.18.1
+
+# Data exploration
+matplotlib==3.8.2
+seaborn==0.13.0

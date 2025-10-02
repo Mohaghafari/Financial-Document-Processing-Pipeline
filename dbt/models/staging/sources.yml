@@ -1,0 +1,43 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw email and document data from enhanced_processor
+    database: "{{ env_var('GCP_PROJECT_ID', 'your-project-id') }}"
+    schema: email_documents
+    
+    tables:
+      - name: processed_documents
+        description: Raw processed documents from email attachments
+        columns:
+          - name: email_id
+            description: Unique email identifier from Gmail
+            tests:
+              - not_null
+          
+          - name: vendor_name
+            description: Extracted vendor/company name
+            
+          - name: amount
+            description: Invoice amount extracted
+            tests:
+              - dbt_utils.accepted_range:
+                  min_value: 0
+                  max_value: 1000000
+                  where: "amount IS NOT NULL"
+          
+          - name: category
+            description: Expense category (LABOUR, TRUCKING, MATERIAL, etc.)
+            tests:
+              - accepted_values:
+                  values: ['LABOUR', 'TRUCKING', 'MATERIAL', 'FLOAT', 'FUEL', 'FLEET', 'OTHER', 'UNKNOWN']
+                  
+          - name: email_date
+            description: Date email was received
+            tests:
+              - not_null
+              
+        loaded_at_field: processed_timestamp
+        freshness:
+          warn_after: {count: 12, period: hour}
+          error_after: {count: 24, period: hour}
